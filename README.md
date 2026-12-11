@@ -56,6 +56,14 @@ src/
 scripts/render-icons.mjs gera todos os ícones a partir de um único desenho SVG
 ```
 
+## PDF das filas
+
+Botão **Gerar PDF** (seção "Lista em PDF", acima de "Limpar todas as filas"). Gera no próprio aparelho, inclusive
+offline, um PDF A4 com o brasão de Monte Aprazível, as cores do brasão, a data do app e **todas as filas em ordem
+alfabética, com os nomes também em ordem alfabética** (filas vazias aparecem como "nenhuma pessoa"). Listas longas
+quebram em várias páginas, com cabeçalho e "Página X de Y". Código em `src/lib/pdf.js` (jsPDF, carregado só ao clicar);
+o brasão fica em `src/assets/`.
+
 ## PWA: instalação, ícones e offline
 
 - **Instalar:** Android/Chrome/Edge mostram o botão **Instalar** no topo do app (ou no menu do navegador).

@@ -1,12 +1,13 @@
 /** As 5 filas do app. A ordem aqui é a ordem das abas. */
 export const TABS = Object.freeze([
-  { id: 'hb', label: 'HB' },
-  { id: 'recoleta', label: 'RECOLETA' },
-  { id: 'encaixe', label: 'ENCAIXE' },
-  { id: 'baciloscopia', label: 'BACILOSCOPIA' },
+  { id: 'hb', label: 'HB', pdfLabel: 'HB' },
+  { id: 'recoleta', label: 'RECOLETA', pdfLabel: 'Recoleta' },
+  { id: 'encaixe', label: 'ENCAIXE', pdfLabel: 'Encaixe' },
+  { id: 'baciloscopia', label: 'BACILOSCOPIA', pdfLabel: 'Baciloscopia' },
   {
     id: 'dengue',
     label: 'DENGUE / CHIKUNGUNYA / ZIKA / IGRA / ESPOROTRICOSE',
+    pdfLabel: 'Dengue / Chikungunya / Zika / IGRA / Esporotricose',
     // Na barra de abas o nome longo aparece em 2 linhas compactas.
     lines: ['DENGUE / CHIKUNGUNYA /', 'ZIKA / IGRA / ESPOROTRICOSE'],
   },

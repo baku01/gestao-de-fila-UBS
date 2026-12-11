@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -51,6 +52,12 @@ export default defineConfig({
   // Caminhos relativos: funciona em qualquer subpasta do GitHub Pages.
   base: './',
   plugins: [react(), serviceWorkerPlugin()],
+  resolve: {
+    // jsPDF carrega sob demanda html2canvas/canvg/dompurify só para html() e SVG; não usamos.
+    alias: Object.fromEntries(
+      ['html2canvas', 'canvg', 'dompurify'].map((name) => [name, fileURLToPath(new URL('./src/lib/stubs/empty.js', import.meta.url))]),
+    ),
+  },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
