@@ -138,52 +138,52 @@
 /* ---------- 1b. Design tokens (tema escuro) ---------- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --c-bg: #0d1610;
-    --c-surface: #15221a;
-    --c-surface-2: #1c2d22;
-    --c-border: #2a4031;
-    --c-border-strong: #7f9a85;
-    --c-text: #e8f2ea;
-    --c-text-muted: #aac0af;
+    --c-bg: #121b16;
+    --c-surface: #1a2720;
+    --c-surface-2: #243429;
+    --c-border: #31473a;
+    --c-border-strong: #84a08b;
+    --c-text: #eaf3ec;
+    --c-text-muted: #b0c5b5;
 
-    --c-primary: #5cc97a;
-    --c-primary-hover: #7bd993;
-    --c-primary-press: #46b264;
-    --c-on-primary: #052512;
-    --c-primary-text: #7bd993;
-    --c-primary-soft: #1b3a26;
-    --c-on-primary-soft: #a6e8b8;
-    --c-primary-badge: rgb(5 37 18 / 0.2);
+    --c-primary: #4cba6b;
+    --c-primary-hover: #66c983;
+    --c-primary-press: #3aa359;
+    --c-on-primary: #04200d;
+    --c-primary-text: #86d89c;
+    --c-primary-soft: #21402e;
+    --c-on-primary-soft: #bdeecb;
+    --c-primary-badge: rgb(5 37 18 / 0.22);
 
-    --c-header-bg: #0a2415;
-    --c-header-active-bg: #e8f2ea;
-    --c-header-active-text: #0a2415;
+    --c-header-bg: #11442a;
+    --c-header-active-bg: #eaf4ec;
+    --c-header-active-text: #0f3d22;
 
     --c-support: #8cbbe6;
-    --c-support-soft: #1b2e40;
+    --c-support-soft: #1d3145;
 
     --c-accent: #f2cf1f;
     --c-on-accent: #3a2c00;
-    --c-accent-soft: #332c0c;
-    --c-accent-border: #6b5a14;
+    --c-accent-soft: #243429;
+    --c-accent-border: #86761a;
     --c-accent-text: #f2cf1f;
 
-    --c-danger: #f2766b;
-    --c-danger-hover: #f58f86;
-    --c-danger-press: #e15d52;
+    --c-danger: #ee7468;
+    --c-danger-hover: #f38f85;
+    --c-danger-press: #dd5d51;
     --c-on-danger: #2b0503;
-    --c-danger-text: #ff9b91;
-    --c-danger-soft: #2a1716;
-    --c-danger-border: #6b2f2a;
+    --c-danger-text: #ff9f95;
+    --c-danger-soft: #2c1c1c;
+    --c-danger-border: #6e3732;
 
-    --c-neutral: #94aa99;
-    --c-neutral-soft: #263a2c;
-    --c-disabled-bg: #1f3225;
-    --c-disabled-text: #7b9481;
+    --c-neutral: #97ad9c;
+    --c-neutral-soft: #2d4033;
+    --c-disabled-bg: #25362b;
+    --c-disabled-text: #86a08d;
 
     --c-focus: #8cc4f0;
     --c-backdrop: rgb(0 0 0 / 0.66);
-    --c-inverse-bg: #e8f2ea;
+    --c-inverse-bg: #eaf3ec;
     --c-inverse-text: #14211a;
     --c-inverse-action: #0f5a28;
 
