@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +5,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const PUBLIC_DIR = 'public';
+// Identifica esta versão do app. O mesmo valor vai para o service worker e para a página.
+const BUILD_ID = new Date().toISOString();
 
 function listFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -16,7 +17,7 @@ function listFiles(dir) {
 
 /**
  * Gera dist/sw.js com a lista de todos os arquivos do build para funcionar
- * offline. A versão do cache muda automaticamente sempre que o build muda.
+ * offline. A versão do cache muda a cada build.
  */
 function serviceWorkerPlugin() {
   return {
@@ -32,16 +33,8 @@ function serviceWorkerPlugin() {
       const files = [...new Set([...bundleFiles, ...publicFiles])].filter((file) => file !== 'sw.js').sort();
       const precache = ['./', ...files.map((file) => `./${file}`)];
 
-      const hash = createHash('sha256');
-      for (const file of bundleFiles) {
-        const item = bundle[file];
-        hash.update(file);
-        hash.update(item.type === 'chunk' ? item.code : String(item.source));
-      }
-      for (const file of publicFiles) hash.update(readFileSync(join(PUBLIC_DIR, file)));
-
       const source = readFileSync('sw-template.js', 'utf8')
-        .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+        .replace('__VERSION__', BUILD_ID)
         .replace('__PRECACHE__', JSON.stringify(precache, null, 2));
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
@@ -52,6 +45,7 @@ export default defineConfig({
   // Caminhos relativos: funciona em qualquer subpasta do GitHub Pages.
   base: './',
   plugins: [react(), serviceWorkerPlugin()],
+  define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
   resolve: {
     // jsPDF carrega sob demanda html2canvas/canvg/dompurify só para html() e SVG; não usamos.
     alias: Object.fromEntries(

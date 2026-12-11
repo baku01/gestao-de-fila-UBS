@@ -64,6 +64,15 @@ alfabética, com os nomes também em ordem alfabética** (filas vazias aparecem 
 quebram em várias páginas, com cabeçalho e "Página X de Y". Código em `src/lib/pdf.js` (jsPDF, carregado só ao clicar);
 o brasão fica em `src/assets/`.
 
+## Atualizações automáticas
+
+- O app procura versão nova ao abrir, ao voltar para ele, quando a internet volta e a cada 15 minutos.
+- A versão nova baixa em segundo plano (ignorando o cache HTTP) e assume sozinha. Se não houver nada em andamento
+  (texto digitado, janela aberta, arrasto), a página recarrega; senão aparece o aviso **Nova versão disponível → Atualizar**.
+- No fim da página, **Verificar atualizações** força a busca na hora e mostra a versão instalada.
+- **Os nomes nunca são apagados por atualizações:** ficam em `localStorage`; só os arquivos do app (`ordem-chegada-*`) são trocados.
+- Código: `sw-template.js` (service worker) e `src/lib/update.js`.
+
 ## PWA: instalação, ícones e offline
 
 - **Instalar:** Android/Chrome/Edge mostram o botão **Instalar** no topo do app (ou no menu do navegador).

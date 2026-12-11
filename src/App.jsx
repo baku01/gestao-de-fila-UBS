@@ -8,6 +8,8 @@ import { Queue } from './components/Queue.jsx';
 import { ConfirmClearDialog, DateDialog, PersonDialog } from './components/Dialogs.jsx';
 import { ToastRegion, useToast } from './components/Toast.jsx';
 import { Icon } from './components/Icon.jsx';
+import { UpdateBanner, UpdateStatus } from './components/UpdateStatus.jsx';
+import { isUserBusy, startUpdates } from './lib/update.js';
 
 export default function App() {
   const { toast, show: showToast, hide: hideToast } = useToast();
@@ -21,6 +23,7 @@ export default function App() {
   const [announcement, setAnnouncement] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [updateReady, setUpdateReady] = useState(false);
   const highlightTimer = useRef(0);
 
   const activeTab = getTab(state.activeTab);
@@ -51,6 +54,13 @@ export default function App() {
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
+
+  // Versão nova: recarrega sozinho se não houver nada em andamento; senão avisa.
+  // Os nomes ficam em localStorage e sobrevivem à atualização.
+  useEffect(() => startUpdates(({ manual }) => {
+    if (manual || !isUserBusy()) window.location.reload();
+    else setUpdateReady(true);
+  }), []);
 
   useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
@@ -157,7 +167,10 @@ export default function App() {
           <Icon name="lock" />
           <p>Os dados ficam salvos somente neste aparelho. Nada é enviado para a internet. Funciona sem conexão.</p>
         </footer>
+        <UpdateStatus />
       </main>
+
+      {updateReady ? <UpdateBanner onUpdate={() => window.location.reload()} /> : null}
 
       <ToastRegion toast={toast} onHide={hideToast} />
       <div className="visually-hidden" aria-live="assertive" aria-atomic="true">{announcement}</div>
