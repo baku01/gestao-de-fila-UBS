@@ -28,7 +28,8 @@ const CONTENT_W = PAGE.w - M * 2;
 const FOOTER_Y = PAGE.h - 12;
 const BOTTOM = PAGE.h - 20; // limite do conteúdo
 const ROW_H = 7;
-const BOX_W = 12; // caixa vazia para escrever o número à mão
+const BOX_W = 22; // caixa vazia para escrever o número à mão
+const BOX_H = 10;
 const NAME_X = M + BOX_W + 6;
 const LOGO_RATIO = 297 / 302;
 
@@ -208,7 +209,7 @@ export async function createQueuesPdf({ tabs, queues, dateISO, now = new Date() 
     doc.setFontSize(11.5);
     for (const name of section.names) {
       const lines = doc.splitTextToSize(toPdfText(name), PAGE.w - M - NAME_X);
-      const h = lines.length * 5 + 2;
+      const h = Math.max(BOX_H + 3, lines.length * 5 + 6);
       if (y + h > BOTTOM) {
         newPage();
         heading(true);
@@ -217,10 +218,10 @@ export async function createQueuesPdf({ tabs, queues, dateISO, now = new Date() 
       }
       // Caixa vazia na frente do nome: o número é escrito à mão depois de imprimir.
       doc.setDrawColor(COLOR.box);
-      doc.setLineWidth(0.35);
-      doc.roundedRect(M + 2, y + 0.5, BOX_W, 6, 1.2, 1.2, 'S');
+      doc.setLineWidth(0.4);
+      doc.roundedRect(M + 2, y + 1.5, BOX_W, BOX_H, 1.5, 1.5, 'S');
       doc.setTextColor(COLOR.ink);
-      doc.text(lines, NAME_X, y + 4.6);
+      doc.text(lines, NAME_X, y + 1.5 + BOX_H / 2 + 1.5);
       doc.setDrawColor(COLOR.line);
       doc.setLineWidth(0.2);
       doc.line(M + 2, y + h, PAGE.w - M, y + h);
