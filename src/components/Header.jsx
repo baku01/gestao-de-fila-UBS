@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { TABS, countText } from '../lib/constants.js';
 import { formatBR } from '../lib/date.js';
 import { Icon } from './Icon.jsx';
+import crest from '../assets/brasao-monte-aprazivel.jpg';
 
 export function Header({ dateISO, isManualDate, onOpenDate, activeTab, counts, onSelectTab, installPrompt, onInstall }) {
   const headerRef = useRef(null);
@@ -19,21 +20,23 @@ export function Header({ dateISO, isManualDate, onOpenDate, activeTab, counts, o
   return (
     <header className="app-header" id="appHeader" ref={headerRef}>
       <div className="app-header__bar container">
-        <button
-          className="date-button"
-          type="button"
-          aria-haspopup="dialog"
-          aria-label={`Data: ${formatBR(dateISO)}${isManualDate ? ' (escolhida manualmente)' : ''}. Toque para alterar.`}
-          onClick={onOpenDate}
-        >
-          <span className="date-button__icon" aria-hidden="true"><Icon name="calendar" /></span>
-          <span className="date-button__text">
+        <img className="brand__crest" src={crest} alt="Brasão de Monte Aprazível" width="44" height="44" decoding="async" />
+        <div className="brand">
+          <p className="brand__name">Gestão de fila UBS</p>
+          <button
+            className="date-button"
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={`Data: ${formatBR(dateISO)}${isManualDate ? ' (escolhida manualmente)' : ''}. Toque para alterar.`}
+            onClick={onOpenDate}
+          >
+            <time className="date-button__value" dateTime={dateISO}>{formatBR(dateISO)}</time>
             <span className="date-button__label" data-manual={isManualDate || undefined}>
               {isManualDate ? 'Data escolhida' : 'Hoje'}
             </span>
-            <time className="date-button__value" dateTime={dateISO}>{formatBR(dateISO)}</time>
-          </span>
-        </button>
+            <Icon name="calendar" className="icon date-button__icon" />
+          </button>
+        </div>
         {installPrompt ? (
           <button className="btn btn--secondary btn--compact install-button" type="button" onClick={onInstall} aria-label="Instalar app">
             <Icon name="download" />

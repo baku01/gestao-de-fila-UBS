@@ -22,12 +22,12 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons
 mkdirSync(OUT, { recursive: true });
 
 const C = {
-  bgTop: '#13877f',
-  bgBottom: '#0a4f4b',
-  accent: '#f2a541',      // destaque âmbar: 1º da fila
-  onAccent: '#3a2200',
-  chip: '#d9f1ed',
-  onChip: '#0a4f4b',
+  bgTop: '#2e9a3f',
+  bgBottom: '#14532d',
+  accent: '#f2cf1f',      // destaque âmbar: 1º da fila
+  onAccent: '#3a2c00',
+  chip: '#e8f5ea',
+  onChip: '#14532d',
   bar: '#ffffff',
 };
 
@@ -61,7 +61,7 @@ const defs = `<defs>
   </linearGradient>
   <clipPath id="round"><rect width="512" height="512" rx="114"/></clipPath>
   <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
-    <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#00201d" flood-opacity="0.28"/>
+    <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#04200d" flood-opacity="0.28"/>
   </filter>
 </defs>`;
 
