@@ -1,5 +1,6 @@
 /**
- * Geração do PDF com todas as filas, em ordem alfabética (filas e nomes).
+ * Geração do PDF com todas as filas: COLETA primeiro, depois as demais em
+ * ordem alfabética; os nomes de cada fila também em ordem alfabética.
  * Tudo é feito no próprio aparelho, sem internet. Este módulo é carregado
  * sob demanda (import dinâmico) para não pesar na abertura do app.
  */
@@ -32,6 +33,16 @@ const BOX_W = 22; // caixa vazia para escrever o número à mão
 const BOX_H = 10;
 const NAME_X = M + BOX_W + 6;
 const LOGO_RATIO = 297 / 302;
+const CENTER_X = PAGE.w / 2;
+
+/** Identificação do posto, centralizada no topo (como no papel timbrado). */
+const UNIT_LINES = ['ESF EVERALDO ALVES NAZARETH', 'JARDIM DO LAGO', 'MONTE APRAZÍVEL-SP'];
+
+/** Caixas vazias do fim da lista, preenchidas à mão. */
+const TOTALS = ['Total de coleta', 'Total de faltas', 'SIS', 'PEC'];
+const TOTAL_GAP = 5;
+const TOTAL_BOX_H = 14;
+const TOTALS_H = 7 + 5 + TOTAL_BOX_H; // título + rótulos + caixas
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -50,14 +61,18 @@ export function toPdfText(value) {
   return out;
 }
 
-/** Filas e nomes em ordem alfabética. Filas vazias continuam aparecendo. */
+/**
+ * Filas marcadas como `first` (COLETA) abrem a lista; as demais vêm em ordem
+ * alfabética. Nomes sempre em ordem alfabética. Filas vazias continuam aparecendo.
+ */
 export function buildSections(tabs, queues) {
-  return tabs
-    .map((tab) => ({
-      title: tab.pdfLabel ?? tab.label,
-      names: (queues[tab.id] ?? []).map((person) => person.name).sort((a, b) => collator.compare(a, b)),
-    }))
-    .sort((a, b) => collator.compare(a.title, b.title));
+  const toSection = (tab) => ({
+    title: tab.pdfLabel ?? tab.label,
+    names: (queues[tab.id] ?? []).map((person) => person.name).sort((a, b) => collator.compare(a, b)),
+  });
+  const first = tabs.filter((tab) => tab.first).map(toSection);
+  const rest = tabs.filter((tab) => !tab.first).map(toSection).sort((a, b) => collator.compare(a.title, b.title));
+  return [...first, ...rest];
 }
 
 async function loadLogo() {
@@ -79,50 +94,67 @@ function stripe(doc) {
   doc.rect(PAGE.w - 22, 0, 22, 5, 'F');
 }
 
-/** Cabeçalho completo (1ª página). Devolve o y onde o conteúdo começa. */
+/** Cabeçalho completo (1ª página), centralizado. Devolve o y onde o conteúdo começa. */
 function firstHeader(doc, logo, dateText) {
   stripe(doc);
-  const logoW = 30;
-  doc.addImage(logo, 'JPEG', M, 12, logoW, logoW * LOGO_RATIO);
-  const x = M + logoW + 8;
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.setTextColor(COLOR.green);
-  doc.text('MONTE APRAZÍVEL', x, 20);
-  doc.setFontSize(22);
-  doc.setTextColor(COLOR.greenDark);
-  doc.text('Gestão de fila UBS', x, 29);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10.5);
-  doc.setTextColor(COLOR.muted);
-  doc.text('Ordem de chegada · filas e nomes em ordem alfabética', x, 35.5);
+  const logoH = 24;
+  const logoW = logoH / LOGO_RATIO;
+  doc.addImage(logo, 'JPEG', CENTER_X - logoW / 2, 9, logoW, logoH);
+  doc.setFont('times', 'normal');
+  doc.setFontSize(13);
+  doc.setTextColor(COLOR.ink);
+  let y = 9 + logoH + 6;
+  for (const line of UNIT_LINES) {
+    doc.text(toPdfText(line), CENTER_X, y, { align: 'center' });
+    y += 5.6;
+  }
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.setTextColor(COLOR.ink);
-  doc.text(toPdfText(dateText), x, 42);
+  doc.setTextColor(COLOR.greenDark);
+  doc.text(toPdfText(dateText), CENTER_X, y + 2.4, { align: 'center' });
+  y += 7;
   doc.setDrawColor(COLOR.green);
   doc.setLineWidth(0.6);
-  doc.line(M, 48, PAGE.w - M, 48);
-  return 56;
+  doc.line(M, y, PAGE.w - M, y);
+  return y + 8;
 }
 
-/** Cabeçalho reduzido (demais páginas). */
+/** Cabeçalho reduzido (demais páginas), também centralizado. */
 function compactHeader(doc, logo, dateText) {
   stripe(doc);
-  const h = 11;
-  doc.addImage(logo, 'JPEG', M, 9, h / LOGO_RATIO, h);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.setTextColor(COLOR.greenDark);
-  doc.text('Gestão de fila UBS · Monte Aprazível', M + 15, 15);
+  const h = 10;
+  doc.addImage(logo, 'JPEG', CENTER_X - h / LOGO_RATIO / 2, 7.5, h / LOGO_RATIO, h);
+  doc.setFont('times', 'normal');
+  doc.setFontSize(10.5);
+  doc.setTextColor(COLOR.ink);
+  doc.text(toPdfText(UNIT_LINES.join(' · ')), CENTER_X, 22, { align: 'center' });
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(COLOR.muted);
-  doc.text(toPdfText(dateText), M + 15, 19.5);
+  doc.text(toPdfText(dateText), CENTER_X, 26.5, { align: 'center' });
   doc.setDrawColor(COLOR.line);
   doc.setLineWidth(0.3);
-  doc.line(M, 24, PAGE.w - M, 24);
-  return 31;
+  doc.line(M, 30, PAGE.w - M, 30);
+  return 37;
+}
+
+/** Caixas de totais (coleta, faltas, SIS, PEC) no rodapé da última página. */
+function totalsBoxes(doc, top) {
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(COLOR.greenDark);
+  doc.text('Totais do dia', M, top + 4);
+  const boxW = (CONTENT_W - TOTAL_GAP * (TOTALS.length - 1)) / TOTALS.length;
+  TOTALS.forEach((label, i) => {
+    const x = M + i * (boxW + TOTAL_GAP);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(COLOR.muted);
+    doc.text(label, x + boxW / 2, top + 10.5, { align: 'center' });
+    doc.setDrawColor(COLOR.box);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(x, top + 12, boxW, TOTAL_BOX_H, 1.5, 1.5, 'S');
+  });
 }
 
 function footers(doc, generatedText) {
@@ -160,7 +192,7 @@ export async function createQueuesPdf({ tabs, queues, dateISO, now = new Date() 
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
   doc.setProperties({
     title: `Gestão de fila UBS — ${dateText}`,
-    subject: 'Filas em ordem alfabética',
+    subject: 'Filas de coleta e demais filas em ordem alfabética',
     author: 'Gestão de fila UBS',
     creator: 'Gestão de fila UBS',
   });
@@ -229,6 +261,10 @@ export async function createQueuesPdf({ tabs, queues, dateISO, now = new Date() 
     }
     y += 6;
   });
+
+  // Totais ficam colados no rodapé da última página (ou em uma página nova, se não couberem).
+  if (y + TOTALS_H > BOTTOM) newPage();
+  totalsBoxes(doc, BOTTOM - TOTALS_H);
 
   footers(doc, generatedText);
   return doc.output('blob');

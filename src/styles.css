@@ -70,6 +70,7 @@
   --c-inverse-action: #9be3b0;
 
   /* Cor de identificação de cada aba (uso sutil: ponto e faixa lateral) */
+  --tab-coleta: #1f7a3a;
   --tab-hb: #2563c9;
   --tab-recoleta: #0d8a7f;
   --tab-encaixe: #c27409;
@@ -187,6 +188,7 @@
     --c-inverse-text: #14211a;
     --c-inverse-action: #0f5a28;
 
+    --tab-coleta: #6fd08a;
     --tab-hb: #6ea2f5;
     --tab-recoleta: #3ccfbf;
     --tab-encaixe: #f0a24d;

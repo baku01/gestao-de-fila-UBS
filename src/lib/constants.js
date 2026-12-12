@@ -1,5 +1,9 @@
-/** As 5 filas do app. A ordem aqui é a ordem das abas. */
+/**
+ * As 6 filas do app. A ordem aqui é a ordem das abas.
+ * COLETA é a fila normal: vem sempre em primeiro (abas, listas e PDF).
+ */
 export const TABS = Object.freeze([
+  { id: 'coleta', label: 'COLETA', pdfLabel: 'Coleta', first: true },
   { id: 'hb', label: 'HB', pdfLabel: 'HB' },
   { id: 'recoleta', label: 'RECOLETA', pdfLabel: 'Recoleta' },
   { id: 'encaixe', label: 'ENCAIXE', pdfLabel: 'Encaixe' },

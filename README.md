@@ -2,8 +2,8 @@
 
 **App publicado:** https://baku01.github.io/gestao-de-fila-UBS/
 
-PWA mobile-first (React + Vite) para organizar a ordem de chegada em 5 filas:
-**HB**, **RECOLETA**, **ENCAIXE**, **BACILOSCOPIA** e **DENGUE / CHIKUNGUNYA / ZIKA / IGRA / ESPOROTRICOSE**.
+PWA mobile-first (React + Vite) para organizar a ordem de chegada em 6 filas:
+**COLETA** (fila normal, sempre em primeiro), **HB**, **RECOLETA**, **ENCAIXE**, **BACILOSCOPIA** e **DENGUE / CHIKUNGUNYA / ZIKA / IGRA / ESPOROTRICOSE**.
 
 - Instalável na tela inicial e funciona **offline** (manifest + service worker).
 - Dados **100% locais** (`localStorage`): sem servidor, sem login, nada é enviado à internet.
@@ -59,8 +59,10 @@ scripts/render-icons.mjs gera todos os ícones a partir de um único desenho SVG
 ## PDF das filas
 
 Botão **Gerar PDF** (seção "Lista em PDF", acima de "Limpar todas as filas"). Gera no próprio aparelho, inclusive
-offline, um PDF A4 com o brasão de Monte Aprazível, as cores do brasão, a data do app e **todas as filas em ordem
-alfabética, com os nomes também em ordem alfabética**, e uma caixa vazia na frente de cada nome para escrever o número à mão (filas vazias aparecem como "nenhuma pessoa"). Listas longas
+offline, um PDF A4 com o brasão e a identificação do posto centralizados (ESF Everaldo Alves Nazareth · Jardim do Lago ·
+Monte Aprazível-SP), a data do app e **a fila COLETA primeiro, depois as demais filas em ordem alfabética, com os nomes
+também em ordem alfabética**. No rodapé da última página há caixas vazias para **Total de coleta, Total de faltas, SIS e
+PEC**, preenchidas à mão. Há também uma caixa vazia na frente de cada nome para escrever o número à mão (filas vazias aparecem como "nenhuma pessoa"). Listas longas
 quebram em várias páginas, com cabeçalho e "Página X de Y". Código em `src/lib/pdf.js` (jsPDF, carregado só ao clicar);
 o brasão fica em `src/assets/`.
 
