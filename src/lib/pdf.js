@@ -43,6 +43,7 @@ const TOTALS = ['Total de coleta', 'Total de faltas', 'SIS', 'PEC'];
 const TOTAL_GAP = 5;
 const TOTAL_BOX_H = 14;
 const TOTALS_H = 7 + 5 + TOTAL_BOX_H; // título + rótulos + caixas
+const PEOPLE_H = 11; // faixa do total de pessoas da lista
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -261,6 +262,18 @@ export async function createQueuesPdf({ tabs, queues, dateISO, now = new Date() 
     }
     y += 6;
   });
+
+  // Total de pessoas da lista, logo depois da última fila.
+  const totalPeople = sections.reduce((sum, section) => sum + section.names.length, 0);
+  if (y + PEOPLE_H > BOTTOM) newPage();
+  doc.setFillColor(COLOR.greenDark);
+  doc.rect(M, y, CONTENT_W, PEOPLE_H, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor('#ffffff');
+  doc.text('Total de pessoas na lista', M + 6, y + 7.2);
+  doc.text(countLabel(totalPeople), PAGE.w - M - 4, y + 7.2, { align: 'right' });
+  y += PEOPLE_H + 6;
 
   // Totais ficam colados no rodapé da última página (ou em uma página nova, se não couberem).
   if (y + TOTALS_H > BOTTOM) newPage();
