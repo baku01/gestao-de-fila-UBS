@@ -144,7 +144,7 @@ export default function App() {
         <section className="export-zone" aria-labelledby="exportTitle">
           <div className="export-zone__text">
             <h2 className="export-zone__title" id="exportTitle">Lista em PDF</h2>
-            <p className="export-zone__desc">Filas na ordem das abas (Coleta, HB, Recoleta…), nomes em ordem alfabética e caixas de totais no final.</p>
+            <p className="export-zone__desc">Filas na ordem das abas (Coleta, HB, Recoleta…), nomes em ordem alfabética, total de pessoas e linha de coletas, faltas, SIS e PEC no final.</p>
           </div>
           <button className="btn btn--primary" type="button" aria-busy={pdfBusy} disabled={total === 0} onClick={handleExportPdf}>
             <Icon name="pdf" />

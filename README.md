@@ -61,8 +61,7 @@ scripts/render-icons.mjs gera todos os ícones a partir de um único desenho SVG
 Botão **Gerar PDF** (seção "Lista em PDF", acima de "Limpar todas as filas"). Gera no próprio aparelho, inclusive
 offline, um PDF A4 com o brasão e a identificação do posto centralizados (ESF Everaldo Alves Nazareth · Jardim do Lago ·
 Monte Aprazível-SP), a data do app e **as filas na mesma ordem das abas (COLETA → HB → RECOLETA → ENCAIXE → BACILOSCOPIA → DENGUE...),
-com os nomes em ordem alfabética**. Depois da última fila aparece o **total de pessoas da lista** (soma de todas as filas). No rodapé da última página há caixas vazias para **Total de coleta, Total de faltas, SIS e
-PEC**, preenchidas à mão. Há também uma caixa vazia na frente de cada nome para escrever o número à mão (filas vazias aparecem como "nenhuma pessoa"). Listas longas
+com os nomes em ordem alfabética**. Depois da última fila aparece o **total de pessoas da lista** (soma de todas as filas). Em seguida vem a linha **COLETAS REALIZADAS ___ FALTAS ___ SIS ☐ PEC ☐**, para preencher à mão. Há também uma caixa vazia na frente de cada nome para escrever o número à mão (filas vazias aparecem como "nenhuma pessoa"). Listas longas
 quebram em várias páginas, com cabeçalho e "Página X de Y". Código em `src/lib/pdf.js` (jsPDF, carregado só ao clicar);
 o brasão fica em `src/assets/`.
 

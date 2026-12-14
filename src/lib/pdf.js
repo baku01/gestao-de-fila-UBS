@@ -39,11 +39,17 @@ const CENTER_X = PAGE.w / 2;
 /** Identificação do posto, centralizada no topo (como no papel timbrado). */
 const UNIT_LINES = ['ESF EVERALDO ALVES NAZARETH', 'JARDIM DO LAGO', 'MONTE APRAZÍVEL-SP'];
 
-/** Caixas vazias do fim da lista, preenchidas à mão. */
-const TOTALS = ['Total de coleta', 'Total de faltas', 'SIS', 'PEC'];
-const TOTAL_GAP = 5;
-const TOTAL_BOX_H = 14;
-const TOTALS_H = 7 + 5 + TOTAL_BOX_H; // título + rótulos + caixas
+/** Linha do fim da lista (como na folha de papel), preenchida à mão. */
+const TOTALS = [
+  { label: 'COLETAS REALIZADAS', field: 'blank' },
+  { label: 'FALTAS', field: 'blank' },
+  { label: 'SIS', field: 'box' },
+  { label: 'PEC', field: 'box' },
+];
+const BLANK_W = 24; // traço para escrever o número
+const CHECK_W = 9; // quadradinho para marcar
+const CHECK_H = 8;
+const TOTALS_H = 18; // linha de cima + texto + linha de baixo
 const PEOPLE_H = 11; // faixa do total de pessoas da lista
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -137,22 +143,36 @@ function compactHeader(doc, logo, dateText) {
   return 37;
 }
 
-/** Caixas de totais (coleta, faltas, SIS, PEC) no rodapé da última página. */
-function totalsBoxes(doc, top) {
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.setTextColor(COLOR.greenDark);
-  doc.text('Totais do dia', M, top + 4);
-  const boxW = (CONTENT_W - TOTAL_GAP * (TOTALS.length - 1)) / TOTALS.length;
-  TOTALS.forEach((label, i) => {
-    const x = M + i * (boxW + TOTAL_GAP);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.5);
-    doc.setTextColor(COLOR.muted);
-    doc.text(label, x + boxW / 2, top + 10.5, { align: 'center' });
-    doc.setDrawColor(COLOR.box);
-    doc.setLineWidth(0.4);
-    doc.roundedRect(x, top + 12, boxW, TOTAL_BOX_H, 1.5, 1.5, 'S');
+/** Linha "COLETAS REALIZADAS ___ FALTAS ___ SIS [ ] PEC [ ]" entre dois traços. */
+function totalsLine(doc, top) {
+  doc.setDrawColor(COLOR.ink);
+  doc.setLineWidth(0.4);
+  doc.line(M, top, PAGE.w - M, top);
+  doc.line(M, top + TOTALS_H, PAGE.w - M, top + TOTALS_H);
+
+  doc.setFont('times', 'normal');
+  doc.setFontSize(13);
+  doc.setTextColor(COLOR.ink);
+  const labelGap = 2.5;
+  const widths = TOTALS.map(({ label, field }) =>
+    doc.getTextWidth(label) + labelGap + (field === 'blank' ? BLANK_W : CHECK_W));
+  const inner = CONTENT_W - 4;
+  const gap = (inner - widths.reduce((a, b) => a + b, 0)) / (TOTALS.length - 1);
+  const baseline = top + TOTALS_H / 2 + 1.6;
+  let x = M + 2;
+  TOTALS.forEach(({ label, field }, i) => {
+    doc.text(label, x, baseline);
+    const fx = x + doc.getTextWidth(label) + labelGap;
+    if (field === 'blank') {
+      doc.setLineWidth(0.4);
+      doc.line(fx, baseline + 0.6, fx + BLANK_W, baseline + 0.6);
+    } else {
+      doc.setDrawColor(COLOR.box);
+      doc.setLineWidth(0.35);
+      doc.rect(fx, baseline - CHECK_H + 1.6, CHECK_W, CHECK_H, 'S');
+      doc.setDrawColor(COLOR.ink);
+    }
+    x += widths[i] + gap;
   });
 }
 
@@ -273,9 +293,9 @@ export async function createQueuesPdf({ tabs, queues, dateISO, now = new Date() 
   doc.text(countLabel(totalPeople), PAGE.w - M - 4, y + 7.2, { align: 'right' });
   y += PEOPLE_H + 6;
 
-  // Totais ficam colados no rodapé da última página (ou em uma página nova, se não couberem).
+  // Linha de coletas/faltas/SIS/PEC logo no fim da lista.
   if (y + TOTALS_H > BOTTOM) newPage();
-  totalsBoxes(doc, BOTTOM - TOTALS_H);
+  totalsLine(doc, y);
 
   footers(doc, generatedText);
   return doc.output('blob');
