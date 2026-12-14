@@ -90,7 +90,7 @@ export default function App() {
 
   const closePerson = () => setPersonId(null);
 
-  // PDF: COLETA primeiro, demais filas em ordem alfabética (módulo carregado só quando usado).
+  // PDF: filas na ordem das abas (módulo carregado só quando usado).
   const handleExportPdf = async () => {
     if (pdfBusy) return;
     setPdfBusy(true);
@@ -144,7 +144,7 @@ export default function App() {
         <section className="export-zone" aria-labelledby="exportTitle">
           <div className="export-zone__text">
             <h2 className="export-zone__title" id="exportTitle">Lista em PDF</h2>
-            <p className="export-zone__desc">Coleta primeiro e as demais filas em ordem alfabética, nomes em ordem alfabética e caixas de totais no final.</p>
+            <p className="export-zone__desc">Filas na ordem das abas (Coleta, HB, Recoleta…), nomes em ordem alfabética e caixas de totais no final.</p>
           </div>
           <button className="btn btn--primary" type="button" aria-busy={pdfBusy} disabled={total === 0} onClick={handleExportPdf}>
             <Icon name="pdf" />

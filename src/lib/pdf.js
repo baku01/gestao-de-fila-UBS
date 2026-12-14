@@ -1,6 +1,7 @@
 /**
- * Geração do PDF com todas as filas: COLETA primeiro, depois as demais em
- * ordem alfabética; os nomes de cada fila também em ordem alfabética.
+ * Geração do PDF com todas as filas: na mesma ordem das abas do app
+ * (COLETA, HB, RECOLETA, ENCAIXE, BACILOSCOPIA, DENGUE...); os nomes de cada
+ * fila em ordem alfabética.
  * Tudo é feito no próprio aparelho, sem internet. Este módulo é carregado
  * sob demanda (import dinâmico) para não pesar na abertura do app.
  */
@@ -63,17 +64,14 @@ export function toPdfText(value) {
 }
 
 /**
- * Filas marcadas como `first` (COLETA) abrem a lista; as demais vêm em ordem
- * alfabética. Nomes sempre em ordem alfabética. Filas vazias continuam aparecendo.
+ * Filas na mesma ordem das abas (TABS). Nomes em ordem alfabética.
+ * Filas vazias continuam aparecendo.
  */
 export function buildSections(tabs, queues) {
-  const toSection = (tab) => ({
+  return tabs.map((tab) => ({
     title: tab.pdfLabel ?? tab.label,
     names: (queues[tab.id] ?? []).map((person) => person.name).sort((a, b) => collator.compare(a, b)),
-  });
-  const first = tabs.filter((tab) => tab.first).map(toSection);
-  const rest = tabs.filter((tab) => !tab.first).map(toSection).sort((a, b) => collator.compare(a.title, b.title));
-  return [...first, ...rest];
+  }));
 }
 
 async function loadLogo() {
@@ -193,7 +191,7 @@ export async function createQueuesPdf({ tabs, queues, dateISO, now = new Date() 
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
   doc.setProperties({
     title: `Gestão de fila UBS — ${dateText}`,
-    subject: 'Filas de coleta e demais filas em ordem alfabética',
+    subject: 'Filas na ordem das abas, nomes em ordem alfabética',
     author: 'Gestão de fila UBS',
     creator: 'Gestão de fila UBS',
   });
