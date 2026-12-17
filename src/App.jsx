@@ -22,7 +22,6 @@ export default function App() {
   const [personId, setPersonId] = useState(null);
   const [highlightId, setHighlightId] = useState(null);
   const [announcement, setAnnouncement] = useState('');
-  const [installPrompt, setInstallPrompt] = useState(null);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdf, setPdf] = useState(null); // PDF gerado aguardando: compartilhar ou baixar
   const [updateReady, setUpdateReady] = useState(false);
@@ -44,18 +43,6 @@ export default function App() {
     const snapshot = state.queues;
     showToast(message, { label: 'Desfazer', onClick: () => dispatch({ type: 'restoreQueues', queues: snapshot }) });
   };
-
-  // Instalação (Android/desktop). No iOS: Compartilhar → Adicionar à Tela de Início.
-  useEffect(() => {
-    const onPrompt = (event) => { event.preventDefault(); setInstallPrompt(event); };
-    const onInstalled = () => setInstallPrompt(null);
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
 
   // Versão nova: recarrega sozinho se não houver nada em andamento; senão avisa.
   // Os nomes ficam em localStorage e sobrevivem à atualização.
@@ -126,13 +113,6 @@ export default function App() {
         activeTab={activeTab.id}
         counts={counts}
         onSelectTab={(tabId) => dispatch({ type: 'setActiveTab', tabId })}
-        installPrompt={installPrompt}
-        onInstall={async () => {
-          const prompt = installPrompt;
-          setInstallPrompt(null);
-          prompt?.prompt();
-          await prompt?.userChoice.catch(() => {});
-        }}
       />
 
       <main className="main container" id="main">

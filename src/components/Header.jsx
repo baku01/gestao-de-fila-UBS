@@ -4,7 +4,7 @@ import { formatBR } from '../lib/date.js';
 import { Icon } from './Icon.jsx';
 import crest from '../assets/brasao-monte-aprazivel.jpg';
 
-export function Header({ dateISO, isManualDate, onOpenDate, activeTab, counts, onSelectTab, installPrompt, onInstall }) {
+export function Header({ dateISO, isManualDate, onOpenDate, activeTab, counts, onSelectTab }) {
   const headerRef = useRef(null);
 
   // Publica a altura do cabeçalho fixo (usada em scroll-padding-top).
@@ -37,12 +37,6 @@ export function Header({ dateISO, isManualDate, onOpenDate, activeTab, counts, o
             <Icon name="calendar" className="icon date-button__icon" />
           </button>
         </div>
-        {installPrompt ? (
-          <button className="btn btn--secondary btn--compact install-button" type="button" onClick={onInstall} aria-label="Instalar app">
-            <Icon name="download" />
-            <span className="install-button__text" aria-hidden="true">Instalar</span>
-          </button>
-        ) : null}
       </div>
       <Tabs activeTab={activeTab} counts={counts} onSelect={onSelectTab} />
     </header>
