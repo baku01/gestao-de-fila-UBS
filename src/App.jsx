@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TABS, getTab, uid } from './lib/constants.js';
-import { todayISO, useToday } from './lib/date.js';
+import { formatBR, todayISO, useToday } from './lib/date.js';
 import { findPerson, usePersistentStore } from './lib/store.js';
 import { Header } from './components/Header.jsx';
 import { AddForm } from './components/AddForm.jsx';
 import { Queue } from './components/Queue.jsx';
 import { ConfirmClearDialog, DateDialog, PersonDialog } from './components/Dialogs.jsx';
+import { PdfReadyDialog } from './components/PdfReadyDialog.jsx';
 import { ToastRegion, useToast } from './components/Toast.jsx';
 import { Icon } from './components/Icon.jsx';
 import { UpdateBanner, UpdateStatus } from './components/UpdateStatus.jsx';
@@ -23,6 +24,7 @@ export default function App() {
   const [announcement, setAnnouncement] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdf, setPdf] = useState(null); // PDF gerado aguardando: compartilhar ou baixar
   const [updateReady, setUpdateReady] = useState(false);
   const highlightTimer = useRef(0);
 
@@ -91,20 +93,27 @@ export default function App() {
   const closePerson = () => setPersonId(null);
 
   // PDF: filas na ordem das abas (módulo carregado só quando usado).
+  // Depois de gerado, abre a janela "PDF pronto": compartilhar (WhatsApp…) ou baixar.
   const handleExportPdf = async () => {
     if (pdfBusy) return;
     setPdfBusy(true);
     try {
-      const { createQueuesPdf, downloadBlob } = await import('./lib/pdf.js');
+      const { createQueuesPdf } = await import('./lib/pdf.js');
       const blob = await createQueuesPdf({ tabs: TABS, queues: state.queues, dateISO });
-      downloadBlob(blob, `gestao-de-fila-ubs-${dateISO}.pdf`);
-      showToast('PDF gerado.');
+      setPdf({ blob, filename: `gestao-de-fila-ubs-${dateISO}.pdf`, title: `Lista de ${formatBR(dateISO)}` });
     } catch (error) {
       console.error(error);
       showToast('Não foi possível gerar o PDF. Tente novamente.');
     } finally {
       setPdfBusy(false);
     }
+  };
+
+  const handleDownloadPdf = async () => {
+    const { downloadBlob } = await import('./lib/pdf.js');
+    downloadBlob(pdf.blob, pdf.filename);
+    setPdf(null);
+    showToast('PDF baixado.');
   };
 
   return (
@@ -174,6 +183,13 @@ export default function App() {
 
       <ToastRegion toast={toast} onHide={hideToast} />
       <div className="visually-hidden" aria-live="assertive" aria-atomic="true">{announcement}</div>
+
+      <PdfReadyDialog
+        pdf={pdf}
+        onDownload={handleDownloadPdf}
+        onClose={() => setPdf(null)}
+        onError={() => showToast('Não foi possível compartilhar. Tente baixar o PDF.')}
+      />
 
       <ConfirmClearDialog
         open={confirmOpen}

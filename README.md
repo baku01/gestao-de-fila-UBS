@@ -52,7 +52,7 @@ src/
   lib/constants.js      abas, utilitários de nome
   lib/date.js           data em formato brasileiro e atualização automática
   lib/store.js          estado + persistência local (ordem manual separada da visualização A–Z)
-  components/           Header (data + abas), AddForm, Queue (lista arrastável), Dialogs, Toast
+  components/           Header (data + abas), AddForm, Queue (lista arrastável), Dialogs, PdfReadyDialog, Toast
 scripts/render-icons.mjs gera todos os ícones a partir de um único desenho SVG
 ```
 
@@ -64,6 +64,10 @@ Monte Aprazível-SP), a data do app e **as filas na mesma ordem das abas (COLETA
 com os nomes em ordem alfabética**. Depois da última fila aparece o **total de pessoas da lista** (soma de todas as filas). Em seguida vem a linha **COLETAS REALIZADAS ___ FALTAS ___ SIS ☐ PEC ☐**, para preencher à mão. Há também uma caixa vazia na frente de cada nome para escrever o número à mão (filas vazias aparecem como "nenhuma pessoa"). Listas longas
 quebram em várias páginas, com cabeçalho e "Página X de Y". Código em `src/lib/pdf.js` (jsPDF, carregado só ao clicar);
 o brasão fica em `src/assets/`.
+
+Depois de gerar, abre a janela **PDF pronto** com **Compartilhar (WhatsApp…)**, que abre a lista de apps do aparelho
+(WhatsApp, e-mail, Drive…) com o PDF anexado, e **Baixar PDF**. Quando o navegador não compartilha arquivos, aparece só
+**Baixar PDF** (`src/components/PdfReadyDialog.jsx`).
 
 ## Atualizações automáticas
 
